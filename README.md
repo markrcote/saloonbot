@@ -227,6 +227,13 @@ docker compose up -d
 
 This runs all components (bot, server, and redis) in Docker containers.
 
+On staging, Redis (6379) and MySQL (3306) are published on the host's loopback
+only (`127.0.0.1`), not the LAN: Redis has no password and MySQL uses fixed
+default passwords. The bot, server and exporters reach them inside the compose
+network, and Prometheus only scrapes the exporters (9121, 9104) and the server's
+metrics port (9400). To reach Redis or MySQL from your machine, use an SSH
+tunnel to the staging host, e.g. `ssh -L 6379:localhost:6379 saloonbot-staging`.
+
 For staging hosts that should track `main` automatically, `staging-autodeploy.sh`
 fast-forwards the checkout to `origin/main` and re-runs
 `docker compose -f compose.staging.yml up -d` when anything changed. It's meant

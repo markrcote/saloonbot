@@ -63,8 +63,11 @@ services:
     container_name: saloonbot-redis
     image: redis:alpine
     restart: always
+    # Loopback only: nothing on the LAN needs Redis (the bot, server and
+    # exporter reach it as redis:6379 inside the compose network), and it has
+    # no password. SSH tunnels to localhost on this host still work.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
   mysql:
     container_name: saloonbot-mysql
     image: mysql:8.0
@@ -76,8 +79,10 @@ services:
       - MYSQL_PASSWORD=saloonbot_password
     volumes:
       - mysql_data:/var/lib/mysql
+    # Loopback only, for the same reason as Redis: the MySQL passwords above
+    # are fixed defaults, so the port must not be reachable from the LAN.
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
   redis-exporter:
     container_name: saloonbot-redis-exporter
     image: oliver006/redis_exporter:latest
